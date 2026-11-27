@@ -1306,6 +1306,38 @@ html, body {
     padding: 3px 10px;
 }
 
+/* ─── Move Session picker ──────────────────────────────────────────────── */
+
+.move-session-list {
+    max-height: 55vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-top: 6px;
+}
+.move-session-row {
+    padding: 6px 10px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+}
+.move-session-row:last-child { border-bottom: none; }
+.move-session-row:hover { background: var(--bg-hover); }
+.move-session-row:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.move-session-name {
+    font-size: 13px;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.move-session-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* ─── Toast Notification ───────────────────────────────────────────────── */
 
 #ide-toast {

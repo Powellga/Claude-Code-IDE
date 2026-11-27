@@ -20,7 +20,7 @@
     <!-- Socket.IO -->
     <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.4/dist/socket.io.min.js"></script>
 
-    <link rel="stylesheet" href="/static/css/style.css?v=20261031-4">
+    <link rel="stylesheet" href="/static/css/style.css?v=20261127-1">
 </head>
 <body>
     <!-- ─── Title Bar ──────────────────────────────────────────── -->
@@ -565,6 +565,20 @@
         </div>
     </div>
 
+    <!-- ─── Move Session Modal ─────────────────────────────────── -->
+    <div id="move-session-modal" class="modal" style="display:none;">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <span>Move Session to Project</span>
+                <button class="modal-close" onclick="closeModal('move-session-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="move-session-filter" class="modal-input" placeholder="Type to filter projects..." autocomplete="off">
+                <div id="move-session-list" class="move-session-list"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- ─── Guide Modal ────────────────────────────────────────── -->
     <div id="guide-modal" class="modal" style="display:none;">
         <div class="modal-content" style="width:min(1000px,88vw);max-width:none;height:86vh;display:flex;flex-direction:column;">
@@ -582,6 +596,6 @@
     <div id="context-menu" style="display:none;position:fixed;z-index:2000;background:var(--bg-secondary);border:1px solid var(--border);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.5);min-width:160px;padding:4px 0;">
     </div>
 
-    <script src="/static/js/app.js?v=20261031-4"></script>
+    <script src="/static/js/app.js?v=20261127-1"></script>
 </body>
 </html>

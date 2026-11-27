@@ -96,6 +96,7 @@ The original plan also covered versioned memory history, write-conflict checks, 
 - **Search** — Full-text search across all saved sessions (Ctrl+Shift+F)
 - **Settings** — Configurable Claude Code command, default project, and terminal font size
 - **Context Menus** — Right-click projects to rename, delete, set working directory, or pin; right-click sessions to rename, delete, or move to another project
+- **Move Session to Project** — Right-click a session and pick *Move to Project...* to open a picker listing every other project alphabetically, with a filter box (type part of a name, Enter picks the top match). It replaced a numbered browser prompt that the browser cut off once there were more than a few dozen projects
 - **Import External Sessions** — Pull in any Claude Code session from outside the IDE by selecting from a list or pasting a UUID; creates a new project with the session immediately resumable
 - **Session UUID Display** — View and copy session UUIDs from the session viewer toolbar for use with `claude --resume` outside the IDE
 - **Auto-Generated CLAUDE.md** — New projects get a CLAUDE.md with project name, description, working directory, and a self-maintaining Project Context Log that Claude keeps current (IDE-level instructions live in the global `~/.claude/CLAUDE.md`)

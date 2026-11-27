@@ -4180,28 +4180,68 @@ async function renameSession(project, sessionId) {
     }
 }
 
+// Picker modal instead of prompt(): browsers truncate long prompt() text, so
+// with 60+ projects the numbered list was cut off and later projects could
+// not be chosen.
 async function moveSession(fromProject, sessionId) {
+    let projects;
     try {
         const resp = await fetch("/api/projects");
-        const projects = await resp.json();
-        const otherProjects = projects.filter(p => p.name !== fromProject);
+        projects = await resp.json();
+    } catch (e) {
+        console.error("Move session failed:", e);
+        alert("Could not load the project list.");
+        return;
+    }
+    const otherProjects = projects
+        .filter(p => p.name !== fromProject)
+        .sort((a, b) => (a.display_name || a.name).localeCompare(b.display_name || b.name, undefined, { sensitivity: "base" }));
 
-        if (otherProjects.length === 0) {
-            alert("No other projects to move to. Create one first.");
-            return;
+    if (otherProjects.length === 0) {
+        alert("No other projects to move to. Create one first.");
+        return;
+    }
+
+    const filter = document.getElementById("move-session-filter");
+    const list = document.getElementById("move-session-list");
+    const render = () => {
+        const q = filter.value.trim().toLowerCase();
+        const shown = otherProjects.filter(p =>
+            !q || (p.display_name || "").toLowerCase().includes(q) || p.name.toLowerCase().includes(q));
+        list.innerHTML = shown.length
+            ? shown.map(p => {
+                const label = p.display_name || p.name;
+                const sub = p.display_name && p.display_name !== p.name ? p.name : (p.description || "");
+                return `<div class="move-session-row" data-name="${escapeHtml(p.name)}" title="${escapeHtml(p.working_directory || "")}">
+                    <div class="move-session-name">${escapeHtml(label)}</div>
+                    ${sub ? `<div class="move-session-sub">${escapeHtml(sub)}</div>` : ""}
+                </div>`;
+            }).join("")
+            : '<div style="padding:12px;text-align:center;color:var(--text-muted);">No matching projects</div>';
+    };
+    filter.value = "";
+    filter.oninput = render;
+    filter.onkeydown = (e) => {
+        if (e.key === "Enter") {
+            const first = list.querySelector(".move-session-row");
+            if (first) first.click();
+        } else if (e.key === "Escape") {
+            closeModal("move-session-modal");
         }
+    };
+    list.onclick = (e) => {
+        const row = e.target.closest(".move-session-row");
+        if (!row) return;
+        closeModal("move-session-modal");
+        doMoveSession(fromProject, sessionId, row.dataset.name);
+    };
+    render();
+    openModal("move-session-modal");
+    filter.focus();
+}
 
-        const choices = otherProjects.map((p, i) => `${i + 1}. ${p.display_name || p.name}`).join("\n");
-        const pick = prompt(`Move session to which project?\n\n${choices}\n\nEnter number:`);
-        if (!pick) return;
-
-        const idx = parseInt(pick) - 1;
-        if (isNaN(idx) || idx < 0 || idx >= otherProjects.length) {
-            alert("Invalid selection.");
-            return;
-        }
-
-        const toProject = otherProjects[idx].name;
+async function doMoveSession(fromProject, sessionId, toProject) {
+    try {
         const moveResp = await fetch(`/api/projects/${encodeURIComponent(fromProject)}/sessions/${encodeURIComponent(sessionId)}/move`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
