@@ -108,6 +108,7 @@ Vanilla JS, no build step. Key patterns:
 - Editor pane: ONE shared Monaco instance (lazy CDN load) and one pane in the DOM, but open/closed + open-files state lives per session tab in `sess.editor`; `applyEditorPane(sess)` re-renders it on tab switch. Models are cached per file path in `editorModels` and shared across tabs. Saves send `known_mtime` and handle 409 (changed on disk) with an overwrite/reload choice - keep that guard, Claude edits the same files
 - Permission mode: persisted in `localStorage` (key `permissionMode`, default `"default"`). Modes become CLI flags only at session spawn via `_permission_mode_flags()` in app.py - `"default"` sends NO flags so the user's settings.json `defaultMode` applies (CLI flags override settings files, so never send flags unless the user explicitly picked a mode). Changing the selector never affects an already-running session; the UI shows a toast saying so
 - Socket.IO events for terminal I/O: `terminal_output`, `terminal_input`, `terminal_ready`, `terminal_exit`
+- Terminal size: the server spawns every PTY at 80x24, so the `terminal_ready` handler must send the real panel size on start and resume as well as on reattach (fixed 2026-12-22: without it, panels narrower than 80 columns showed garbled, overlapping text until resized)
 - REST calls via `fetch()` to `/api/*` endpoints
 - Context menus built dynamically on right-click for projects and sessions
 - Tabs: Terminal, Session Viewer, CLAUDE.md Editor, Memory, Git (status/diffs + Open Repo button with multi-remote chooser + rendered README viewer), Usage

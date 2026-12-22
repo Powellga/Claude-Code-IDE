@@ -146,6 +146,15 @@ function initSocket() {
                     socket.emit("resize_terminal", { terminal_id: sess.id, rows: sess.term.rows, cols: sess.term.cols });
                 }, 150);
             }, 200);
+        } else {
+            // The server spawns every PTY at 80x24, and the ResizeObserver only
+            // reports size CHANGES while running - so send the real size now, or
+            // the TUI draws for 80 columns and garbles in a narrower panel.
+            // A hidden tab is skipped: showing it fires the ResizeObserver.
+            if (sess.containerEl.offsetWidth && sess.containerEl.offsetHeight) {
+                try { sess.fitAddon.fit(); } catch (e) { /* keep current size */ }
+                socket.emit("resize_terminal", { terminal_id: sess.id, rows: sess.term.rows, cols: sess.term.cols });
+            }
         }
         if (sess.id === activeTermId) sess.term.focus();
     });
