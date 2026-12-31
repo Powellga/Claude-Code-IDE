@@ -196,6 +196,8 @@ The screenshot button launches Windows Snipping Tool in capture mode (`snippingt
 ### Working Directory Persistence
 Each project has a configurable working directory. When you start a session, the PTY process spawns in that directory. The directory path is saved with every session record, so resumed sessions return to their original location even if the project config changes later. If the specified directory doesn't exist at project creation time, the IDE prompts to create it.
 
+The home folder, or any folder above it (such as `C:\Users` or `C:\`), is refused as a project's working directory, both when creating a project and when changing its folder. Claude Code loads every CLAUDE.md in the folders above a session's working directory, so a project rooted at the home folder would push its CLAUDE.md into every other project. For the same reason the IDE never writes a CLAUDE.md there, and the CLAUDE.md editor refuses to save for a project that has no working directory of its own.
+
 ## Requirements
 
 This IDE **wraps** the Claude Code CLI - it does not replace it. You need these installed *before* the IDE will run:

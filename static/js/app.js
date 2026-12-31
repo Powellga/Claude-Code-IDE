@@ -2287,11 +2287,17 @@ async function createProject() {
         const body = { name, display_name: name, description: desc };
         if (workdir) body.working_directory = workdir;
 
-        await fetch("/api/projects", {
+        const resp = await fetch("/api/projects", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
         });
+        if (!resp.ok) {
+            // e.g. the home folder refused as a working folder; keep the modal open
+            const err = await resp.json().catch(() => ({}));
+            showToast(err.error || "Could not create the project.", 8000);
+            return;
+        }
         closeModal("project-modal");
         document.getElementById("new-project-name").value = "";
         document.getElementById("new-project-desc").value = "";
@@ -2702,6 +2708,9 @@ async function saveClaudeMd() {
             const original = btn.textContent;
             btn.textContent = "Saved!";
             setTimeout(() => { btn.textContent = original; }, 1500);
+        } else {
+            const err = await resp.json().catch(() => ({}));
+            showToast(err.error || "Could not save CLAUDE.md.", 8000);
         }
     } catch (e) {
         console.error("Failed to save CLAUDE.md:", e);
@@ -4039,11 +4048,16 @@ async function setProjectWorkDir(name) {
     }
 
     try {
-        await fetch(`/api/projects/${encodeURIComponent(name)}/workdir`, {
+        const resp = await fetch(`/api/projects/${encodeURIComponent(name)}/workdir`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ working_directory: newDir.trim() }),
         });
+        if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            showToast(err.error || "Could not set the working folder.", 8000);
+            return;
+        }
         await loadProjects();
         if (fileTreeVisible) loadFileTree();
     } catch (e) {

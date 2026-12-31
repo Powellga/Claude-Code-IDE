@@ -760,6 +760,26 @@ def list_projects():
     return projects
 
 
+# Claude Code loads every CLAUDE.md in the folders above a session's working
+# folder, so a project rooted at the home folder (or above it: C:\Users, C:\)
+# pushes its CLAUDE.md into every other project. That happened once: a
+# hand-made "System Maintenance" project pointed at C:\Users\gregg from
+# 2026-08-24 until it was moved on 2026-12-31. Refuse such folders as a
+# project's working folder, and never write a CLAUDE.md there.
+HOME_WORKDIR_ERROR = ("The home folder, or a folder above it, can't be a project's working folder: "
+                      "its CLAUDE.md would load into every other project. "
+                      "Pick a folder under Claude-Code-IDE-Workspaces instead.")
+
+
+def _is_home_or_above(path):
+    """True for the home folder and any folder that contains it."""
+    if not path or not str(path).strip():
+        return False
+    p = os.path.normcase(os.path.abspath(str(path).strip())).rstrip("\\/")
+    home = os.path.normcase(os.path.abspath(str(Path.home()))).rstrip("\\/")
+    return p == home or home.startswith(p + os.sep)
+
+
 def create_project(name, display_name=None, description="", working_directory=""):
     """Create a new project."""
     project_dir = PROJECTS_DIR / name
@@ -808,6 +828,8 @@ def _ensure_claude_md_context(working_directory):
     the next time they are opened. Never rewrites existing content."""
     if not working_directory:
         return
+    if _is_home_or_above(working_directory):
+        return
     claude_md_path = Path(working_directory) / "CLAUDE.md"
     try:
         if not claude_md_path.exists():
@@ -827,6 +849,8 @@ def _ensure_claude_md_context(working_directory):
 
 def _create_default_claude_md(working_directory, project_name, description=""):
     """Create a minimal CLAUDE.md with project context only."""
+    if _is_home_or_above(working_directory):
+        return
     claude_md_path = Path(working_directory) / "CLAUDE.md"
     if claude_md_path.exists():
         return  # Don't overwrite an existing CLAUDE.md
@@ -1472,6 +1496,8 @@ def api_create_project():
         return jsonify({"error": "Invalid project name"}), 400
     if (PROJECTS_DIR / name).exists():
         return jsonify({"error": f"Project '{name}' already exists"}), 409
+    if _is_home_or_above(data.get("working_directory", "")):
+        return jsonify({"error": HOME_WORKDIR_ERROR}), 400
     meta = create_project(name, data.get("display_name"), data.get("description", ""), data.get("working_directory", ""))
     return jsonify(meta), 201
 
@@ -2120,6 +2146,8 @@ def api_set_workdir(name):
     """Set the working directory for a project."""
     data = request.json
     new_wd = data.get("working_directory", "").strip()
+    if _is_home_or_above(new_wd):
+        return jsonify({"error": HOME_WORKDIR_ERROR}), 400
     meta = _read_project_meta(name)
     if meta is None:
         return jsonify({"error": "Project not found"}), 404
@@ -2358,6 +2386,10 @@ def api_get_claude_md(project):
 def api_put_claude_md(project):
     """Write the CLAUDE.md file for a project's working directory."""
     wd = _get_project_working_dir(project)
+    # A project with no working folder resolves to the home folder; saving
+    # there would create a CLAUDE.md that loads into every project.
+    if _is_home_or_above(wd):
+        return jsonify({"error": "This project has no working folder of its own. Set one before saving its CLAUDE.md."}), 400
     filepath = Path(wd) / "CLAUDE.md"
     data = request.json
     content = data.get("content", "")
